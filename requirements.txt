@@ -1,0 +1,8 @@
+streamlit>=1.55
+pandas
+requests
+numpy
+babypandas==1.0.0; python_version >= "3.11"
+babypandas==0.1.9; python_version == "3.10"
+numpy<2; python_version == "3.10"
+scipy

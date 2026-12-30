@@ -8,7 +8,7 @@ DROP TABLE IF EXISTS sims;
 SELECT DISTINCT conference
 FROM seeds;
 
--- LESSON 2: WHERE, AND, OR, IN, BETWEEN. Recent games for the two top seeds
+-- LESSON 2: WHERE, AND, IN, BETWEEN. Recent games for the two top seeds
 SELECT week, team, opponent, points_for, points_against
 FROM games
 WHERE team IN ('Buffalo Bills', 'San Francisco 49ers')
@@ -40,7 +40,8 @@ SELECT team, AVG(points_for - points_against) AS margin
 FROM games
 GROUP BY team;
 
--- LESSON 9: window function. Rank teams inside their own conference
+-- LESSON 6: INNER JOIN matches ratings to seeds by team.
+-- LESSON 9: RANK numbers teams inside their own conference.
 SELECT s.conference, r.team, r.margin,
        RANK() OVER (PARTITION BY s.conference ORDER BY r.margin DESC) AS ranking
 FROM ratings AS r
@@ -48,7 +49,8 @@ INNER JOIN seeds AS s ON s.team = r.team;
 
 -- THE SIMULATION
 -- 10,000 rows. Each row is one try at the bracket, with 3 random numbers
--- from 0 to 99, one for each game. The join is only there to make enough rows.
+-- from 0 to 99, one for each game. Joining games from the same week gives
+-- enough rows. Saving the rolls in a table keeps them fixed during a trial.
 CREATE TABLE sims AS
 SELECT ABS(RANDOM() % 100) AS roll1,
        ABS(RANDOM() % 100) AS roll2,
@@ -82,14 +84,18 @@ finals AS (
     FROM sims
     INNER JOIN semis AS afc ON afc.conference = 'AFC'
     INNER JOIN semis AS nfc ON nfc.conference = 'NFC'
+), champions AS (
+    -- Join the two winners to their ratings and play the final.
+    SELECT CASE WHEN f.roll3 < 50 + 3 * (x.margin - y.margin)
+                THEN f.afc_winner
+                ELSE f.nfc_winner
+           END AS champion
+    FROM finals AS f
+    INNER JOIN bracket AS x ON x.team = f.afc_winner
+    INNER JOIN bracket AS y ON y.team = f.nfc_winner
 )
-SELECT CASE WHEN f.roll3 < 50 + 3 * (x.margin - y.margin)
-            THEN f.afc_winner
-            ELSE f.nfc_winner
-       END AS champion,
-       COUNT(*) / 100.0 AS chance_percent
-FROM finals AS f
-INNER JOIN bracket AS x ON x.team = f.afc_winner
-INNER JOIN bracket AS y ON y.team = f.nfc_winner
+-- 10,000 trials: divide the win count by 100 for the percentage.
+SELECT champion, COUNT(*) / 100.0 AS chance_percent
+FROM champions
 GROUP BY champion
 ORDER BY chance_percent DESC;

@@ -521,3 +521,4 @@ INSERT INTO games VALUES
     (16, 'Jacksonville Jaguars', 'Dallas Cowboys', 30, 24, -1),
     (16, 'Detroit Lions', 'New York Giants', 17, 10, 1),
     (16, 'New York Giants', 'Detroit Lions', 10, 17, -1);
+
