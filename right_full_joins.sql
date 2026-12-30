@@ -1,15 +1,19 @@
--- LESSON 6, the other two joins. Run after data.sql and bracket.sql.
+-- The rest of LESSON 6 and LESSON 8. Run after data.sql.
 -- RIGHT and FULL JOIN need SQLite 3.39 or newer. Check with: SELECT sqlite_version();
 
--- RIGHT JOIN keeps every row of the table on the right:
--- all 32 teams, with a semifinal seed only for the four in the bracket
-SELECT s.team, b.seed AS bracket_seed
-FROM bracket AS b
-RIGHT JOIN seeds AS s ON s.team = b.team
-ORDER BY b.seed IS NULL, s.team;
+-- LEFT JOIN: every team in seeds, with its week 7 score.
+-- A team with a bye that week gets NULL, so this lists the 4 teams on a bye
+SELECT s.team, g.points_for
+FROM seeds AS s
+LEFT JOIN games AS g ON g.team = s.team AND g.week = 7
+WHERE g.points_for IS NULL;
 
--- FULL JOIN keeps every row of both tables:
--- who played in week 16, and who is in the bracket?
-SELECT b.team AS bracket_team, g.team AS played_week_16
-FROM bracket AS b
-FULL JOIN (SELECT team FROM games WHERE week = 16) AS g ON g.team = b.team;
+-- RIGHT JOIN: keeps every row of the table on the right (seeds)
+SELECT s.team, g.points_for
+FROM games AS g
+RIGHT JOIN seeds AS s ON s.team = g.team AND g.week = 7;
+
+-- FULL JOIN: keeps every row from both tables
+SELECT s.team, g.points_for
+FROM seeds AS s
+FULL JOIN games AS g ON g.team = s.team AND g.week = 7;
